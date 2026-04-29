@@ -1,0 +1,197 @@
+package ai;
+//imports
+import npc.*;
+import player.*;
+import event.*;
+import room.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+public class Killer {
+	//Member variables
+	private NPC identity;
+	private PartySchedule partySchedule;
+	private Event previousEvent;
+	private Room previousRoom;
+	private boolean comped;
+	private Random rand;
+	
+	//Constructor
+	public Killer(NPC id, PartySchedule schedule)
+	{
+		identity = id;
+		comped = false;
+		rand = new Random();
+		previousEvent = null;
+		partySchedule = schedule;
+	}
+	
+	public NPC getID()
+	{
+		return identity;
+	}
+	
+	
+	
+	//This killer function updates local values when a new kill takes place and also stores if Rule 4 was required
+	private void updateValues(Event e, boolean comp)
+	{
+		previousEvent = e;
+		if(comp)
+		{
+			previousRoom = partySchedule.getBiggestRoom(e);
+		}
+		else
+		{
+			previousRoom = partySchedule.allEvents.get(e).get(identity);
+		}
+		comped = comp;
+
+
+	}
+	
+	
+	
+	//This killer function is for AI Rule 1: only kill targets in a room with other people
+	private List<Event> getSharedRooms(NPC id)
+	{
+		List<Event> temp = new ArrayList<>();
+		for(Event e : partySchedule.eventSequence)
+		{
+			if(!partySchedule.isAloneNPC(id, e) || (e == partySchedule.prep))
+			{
+				temp.add(e);
+			}
+		}
+		return temp;
+	}
+	
+	//This killer function gets a list of all Events the killer doesn't have a matching room for
+	private List<Event> getSoloRooms(NPC id)
+	{
+		List<Event> temp = new ArrayList<>();
+		for(Event e : partySchedule.eventSequence)
+		{
+			if(partySchedule.isAloneNPC(id, e) && (e != partySchedule.prep))
+			{
+				temp.add(e);
+			}
+		}
+		
+		return temp;
+	}
+	
+	
+	//function gets the room the player was killed in
+	public void getNewKill()
+	{
+
+		//Check Rule 1 first: see if there are any matching rooms
+		List<Event> matchingEvents = new ArrayList<>();
+		List<Event> soloEvents = new ArrayList<>();
+		matchingEvents = getSharedRooms(identity);
+		
+		//Check Rule 4 next to see if we need to use the solo events and move positions
+		//Checks if there's the bare minimum shared rooms
+		if(matchingEvents.size() <= 3 && previousEvent != null)
+		{
+			//By checking if dinner was the location of the previous kill, this tells us if compromises need to be made this cycle
+			if(previousEvent == partySchedule.dinner)
+			{
+				//Check if Rule 4 is needed to keep Rule 3 true
+				soloEvents = getSoloRooms(identity);
+				//Checks if there's a room to shift to
+				if(soloEvents.size() > 0)
+				{
+					//Rule 4 is active and the next kill will break cover
+					
+					int temp = 0;
+					Event tresspass = soloEvents.get(0);
+					
+					//For each solo event, randomly decides on one event to tresspass and kill
+					for(Event e : soloEvents)
+					{
+						if(rand.nextInt(0,soloEvents.size()) == 0)
+						{
+							tresspass = e;
+							break;
+						}
+					}
+					
+					//Send the new event when the killer strikes
+					updateValues(tresspass, true);
+					return;
+					
+				}
+				//If there's no room to trespass to, Rule 5 activates and compromises Rule 2
+				else
+				{
+					//Send the new event when the killer strikes
+					updateValues(partySchedule.welcome,false);
+					return;
+				}
+			}
+			//If dinner wasn't the last kill return the classic dinner murder
+			else
+			{
+				//Send the new event when the killer strikes
+				updateValues(partySchedule.dinner,false);
+				return;
+			}
+		}
+		
+		//If first party is minimal, return dinner to maintain Rules 1,2,&3
+		else if(matchingEvents.size() <= 3)
+		{
+			//Send the new event when the killer strikes
+			updateValues(partySchedule.dinner,false);
+			return;
+		}
+		
+		//If rule 4 is not needed, remove all the events that would compromise Rule 2 and Rule 3, and get a random event to kill the player
+		else
+		{
+			//Removing prep and welcome satisfies Rule 2
+			matchingEvents.remove(partySchedule.prep);
+			matchingEvents.remove(partySchedule.welcome);
+			//Removing previous Event satisfies Rule 3
+			matchingEvents.remove(previousEvent);
+			
+			//Rule 1 is satisfied through using matchingEvents list
+			//Get the index of the event killer will strike
+			int temp = rand.nextInt(0,matchingEvents.size());
+			
+			//Send the new event when the killer strikes
+			updateValues(matchingEvents.get(temp), false);
+			return;
+		}
+		
+		//This should never be called
+		//System.out.println("ERROR: OUT OF CONDITIONS BUG");
+		//return;
+	}
+	
+	
+	
+	
+	
+	
+	
+	//function to return text of death
+	public String getDeathReport()
+	{
+		String temp = "This is the first time you died!  Your servants didn't get to put together a death report!";
+		if(previousEvent != null)
+		{
+			
+			temp = "Cause of death: something funny." + '\n' + "Time of death: " + previousEvent.name() + "." + '\n' + "Location of death: " + previousRoom.name() + ".  ";
+			if(comped)
+			{
+				temp += "There seemed to be more people here than expected... maybe the killer got desparate.";
+			}
+		}
+		
+		return(temp);
+	}
+}

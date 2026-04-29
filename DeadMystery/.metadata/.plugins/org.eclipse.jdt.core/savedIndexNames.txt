@@ -1,0 +1,4 @@
+INDEX VERSION 1.134+C:\JavaCode\DeadMystery\.metadata\.plugins\org.eclipse.jdt.core
+1865797976.index
+2551719223.index
+1115269188.index

@@ -1,0 +1,301 @@
+package player;
+import npc.*;
+
+import java.util.InputMismatchException;
+import java.util.Scanner;
+import event.*;
+
+public class Narrator {
+	//member variables
+	private PartySchedule partySchedule;
+	
+	
+	//Constructor
+	public Narrator()
+	{
+		partySchedule = new PartySchedule();
+		
+	}
+	
+	//Getter functions
+	public PartySchedule schedule()
+	{
+		return partySchedule;
+	}
+	
+//----------------------------Talking functions-----------------------
+	
+	//Intro dialogue
+	public void playIntro()
+	{
+		System.out.println("Welcome to Dead Manor!  You are the lord of this fine estate, and you have been for well over 5,000 years now.");
+		System.out.println("However, during one of your noble parties just last month, someone tried to assassinate you!");
+		System.out.println("Which would have been quite concerning if not for the fact that you're a zombie and death doesn't really tend to stick...");
+		System.out.println("Honestly you weren't even sure it was an assassination when you woke up in the dining hall until you looked in the mirror and saw the giant mace in your caved skull.");
+		System.out.println("So now you need to determine who is out to kill you, but a formal investigation would just raise attention, this needs to be sneaky...");
+		System.out.println("Thankfully death is more of an inconvienence than an actual concern, so finding the rebellious party is not an urgent matter.");
+		System.out.println("The path forward is obvious: keep hosting your parties, and keep getting killed by your assassin.  Organize the party schedules and use your death location(s) to find the connecting link!");
+		System.out.println();
+	}
+	
+	//Prints out the list of NPC names and their classes
+	public void printNPCNames()
+	{
+		System.out.println("A list of the suspect names and jobs: ");
+		for(NPC n : partySchedule.totalNPCs)
+		{
+			System.out.println(n.name() + ".  Job: " + n.job());
+		}
+		System.out.println();
+	}
+	
+	//Prints out the current itenerary for the party
+	public void printCurrentSchedule()
+	{
+		int i = 0;
+		System.out.println("Current Schedule: ");
+		for(Event e : partySchedule.eventSequence)
+		{
+			i++;
+			System.out.println(i + ": " + e.name());
+		}
+		System.out.println();
+	}
+	
+	
+	
+	
+	
+	
+//-------------------------------End of talking functions----------------------------------
+
+//-------------------------------Menu functions-------------------------------------------------
+	
+	//prints menu of slots to remove
+	public boolean printEventRemoveMenu(Scanner input)
+	{
+		System.out.println("Type the number of the slot you want to insert the new event:");
+		int i = 1;
+		for(i = 1; i <= partySchedule.eventSequence.size(); i++)
+		{
+			System.out.println(i + ".  Current Slot: " + partySchedule.eventSequence.get(i-1).name() );
+		}
+		System.out.println("0: Quit");
+		int g;
+		try
+		{
+			g = input.nextInt();
+			
+			if(g == 1)
+			{
+				System.out.println("ERROR: Prep event cannot be removed!");
+			}
+			else if (g == 2)
+			{
+				System.out.println("ERROR: Welcome Ceremony event cannot be removed!");
+			}
+			else if (g == 0)
+			{
+				return false;
+			}
+			else if (g == partySchedule.eventSequence.indexOf(PartySchedule.dinner))
+			{
+				System.out.println("ERROR: Dinner event cannot be removed!");
+			}
+			else if (g <= partySchedule.eventSequence.size())
+			{
+				partySchedule.removeEvent(g-1);
+				return false;
+			}
+			else
+			{
+				System.out.println("ERROR: Slot doesn't exist");
+			}
+		}
+		catch (InputMismatchException error)
+		{
+			System.out.println("ERROR: improper input type");
+		}
+		
+		return true;
+	}
+	
+	
+	//Prints out menu of slots
+	public boolean printEventSlotMenu(Scanner input, Event e)
+	{
+		System.out.println("Type the number of the slot you want to insert the new event:");
+		int i = 1;
+		for(i = 1; i <= partySchedule.eventSequence.size(); i++)
+		{
+			System.out.println(i + ".  Current Slot: " + partySchedule.eventSequence.get(i-1).name() );
+		}
+		System.out.println(i + ".  Current Slot: None");
+		System.out.println("0: Quit");
+		int g;
+		try
+		{
+			g = input.nextInt();
+			
+			if(g == 1)
+			{
+				System.out.println("ERROR: Prep event cannot be moved!");
+			}
+			else if (g == 2)
+			{
+				System.out.println("ERROR: Welcome Ceremony event cannot be moved!");
+			}
+			else if (g == 0)
+			{
+				return false;
+			}
+			else if (g <= partySchedule.eventSequence.size() + 1)
+			{
+				partySchedule.insertEvent(e, g-1);
+				return false;
+			}
+			else
+			{
+				System.out.println("ERROR: Slot not available");
+			}
+		}
+		catch (InputMismatchException error)
+		{
+			System.out.println("ERROR: improper input type");
+			i = 10;
+		}
+		
+		return true;
+	}
+	
+	
+	//Prints out menu with event add options
+	public boolean printAddEventMenu(Scanner input)
+	{
+			System.out.println("1: Concert");
+			System.out.println("2: Theater Play");
+			System.out.println("3: Royal Ball");
+			System.out.println("4: Socializing Free Time");
+			System.out.println("0: Back");
+			int i;
+			try
+			{
+				i = input.nextInt();
+				
+				//Switch statement for menu options
+				switch(i)
+				{
+				case 1:
+					//pull up menu to add concert
+					while(printEventSlotMenu(input, PartySchedule.concert))
+					{
+						//menu
+					}
+					return false;
+				case 2:
+					//pull up menu to add play
+					while(printEventSlotMenu(input, PartySchedule.drama))
+					{
+						//menu
+					}
+					return false;
+				case 3:
+					//pull up menu to add dance
+					while(printEventSlotMenu(input, PartySchedule.dance))
+					{
+						//menu
+					}
+					return false;
+				case 4:
+					//pull up menu to add free time
+					while(printEventSlotMenu(input, PartySchedule.freeTime))
+					{
+						//menu
+					}
+					return false;
+				case 0:
+					//quit out of menu
+					return false;
+				default:
+					System.out.println("ERROR: Value not recognized");
+				}
+			}
+			catch (InputMismatchException e)
+			{
+				System.out.println("ERROR: improper input type");
+				i = 10;
+			}
+			
+			return true;
+	}
+	
+	
+	//Prints out player main options
+		public boolean printMainMenu(Scanner input)
+		{
+			boolean menu = true;
+			while(menu)
+			{
+				System.out.println("1: Start the party");
+				System.out.println("2: View the party schedule");
+				System.out.println("3: Add event to the schedule");
+				System.out.println("4: Remove event from the schedule");
+				System.out.println("5: View the list of suspects");
+				System.out.println("0: Quit");
+				int i;
+				try
+				{
+					i = input.nextInt();
+					//Switch statement on next player input
+					switch(i)
+					{
+					case 1:
+						//Start the party
+						break;
+					case 2:
+						//Print out the party schedule
+						printCurrentSchedule();
+						break;
+					case 3:
+						//Add event to party schedule
+						while(printAddEventMenu(input))
+						{
+							//event menu
+						}
+						break;
+					case 4:
+						//Remove event from party schedule
+						while(printEventRemoveMenu(input))
+						{
+							//remove event menu
+						}
+						break;
+					case 5:
+						//Prints out all suspect NPC names
+						printNPCNames();
+						break;
+					case 0:
+						//quit game
+						menu = false;
+						System.out.println("Quitting...");
+						return false;
+					default:
+						System.out.println("ERROR: choice not found");
+						break;
+					}
+					
+				}
+				catch (InputMismatchException e)
+				{
+					System.out.println("ERROR: improper input type");
+					i = 10;
+				}
+				
+			}
+			
+			return true;
+		}
+		
+		
+//--------------------------------End of menu functions--------------------------------------------------
+}
