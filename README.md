@@ -10,5 +10,5 @@ Take control of an undead noble, who keeps getting killed by an unknown assassin
 
 
 
-Fully playable in-editor (I used eclipse IDE).
+Fully playable in-editor (I used eclipse IDE).  Just open the test package, open main, and run that script.
 
